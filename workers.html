@@ -1,0 +1,731 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <meta name="theme-color" content="#f7f8f4">
+    <title>For professionals — ServiceNear</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+        :root {
+            --ink: #192c27;
+            --muted: #718078;
+            --green: #176b50;
+            --mint: #e8f3eb;
+            --line: #e6ebe6;
+            --paper: #f7f8f4;
+            --white: #fff;
+            --shadow: 0 14px 40px #1e38200d
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            background: var(--paper);
+            color: var(--ink);
+            font-family: 'DM Sans', sans-serif
+        }
+
+        button,
+        input,
+        select {
+            font: inherit
+        }
+
+        button,
+        a {
+            cursor: pointer
+        }
+
+        .wrap {
+            max-width: 1050px;
+            margin: auto;
+            padding: 0 26px
+        }
+
+        .nav {
+            height: 74px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--line)
+        }
+
+        .brand {
+            font: 800 21px Manrope, sans-serif;
+            letter-spacing: -.8px;
+            display: flex;
+            align-items: center;
+            gap: 9px
+        }
+
+        .brandmark {
+            width: 34px;
+            height: 34px;
+            border-radius: 11px;
+            background: var(--green);
+            color: white;
+            display: grid;
+            place-items: center
+        }
+
+        .nav a {
+            color: var(--green);
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 13px
+        }
+
+        .hero {
+            text-align: center;
+            padding: 50px 0 28px
+        }
+
+        .eyebrow {
+            text-transform: uppercase;
+            color: var(--green);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.4px
+        }
+
+        .hero h1 {
+            font: 800 clamp(34px, 5vw, 48px)/1.12 Manrope, sans-serif;
+            letter-spacing: -1.8px;
+            margin: 13px 0
+        }
+
+        .hero p {
+            max-width: 590px;
+            margin: 0 auto;
+            color: var(--muted);
+            line-height: 1.65
+        }
+
+        .pricing {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+            max-width: 760px;
+            margin: 24px auto 34px
+        }
+
+        .plan {
+            position: relative;
+            background: white;
+            border: 1px solid var(--line);
+            border-radius: 17px;
+            padding: 23px;
+            box-shadow: var(--shadow);
+            text-align: left;
+            cursor: pointer
+        }
+
+        .plan.selected {
+            border: 2px solid var(--green);
+            padding: 22px
+        }
+
+        .plan .tag {
+            position: absolute;
+            right: 14px;
+            top: 14px;
+            background: var(--mint);
+            color: var(--green);
+            border-radius: 99px;
+            padding: 5px 9px;
+            font-size: 10px;
+            font-weight: 700
+        }
+
+        .plan h2 {
+            font: 700 18px Manrope;
+            margin: 0 0 5px
+        }
+
+        .plan .desc {
+            color: var(--muted);
+            font-size: 12px
+        }
+
+        .price {
+            font: 800 34px Manrope;
+            letter-spacing: -1px;
+            margin: 18px 0 14px
+        }
+
+        .price small {
+            font: 500 12px 'DM Sans';
+            color: var(--muted);
+            letter-spacing: 0
+        }
+
+        .plan ul {
+            padding: 0;
+            list-style: none;
+            margin: 0;
+            color: #4f6057;
+            font-size: 12px;
+            line-height: 2
+        }
+
+        .plan li:before {
+            content: '✓';
+            color: var(--green);
+            font-weight: 700;
+            margin-right: 8px
+        }
+
+        .choose {
+            display: inline-block;
+            margin-top: 17px;
+            border: 1px solid var(--line);
+            background: white;
+            border-radius: 9px;
+            padding: 9px 12px;
+            font-weight: 700;
+            font-size: 12px;
+            color: var(--ink)
+        }
+
+        .plan.selected .choose {
+            background: var(--green);
+            border-color: var(--green);
+            color: white
+        }
+
+        .formcard {
+            max-width: 760px;
+            margin: 0 auto 50px;
+            background: white;
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            padding: 25px;
+            box-shadow: var(--shadow)
+        }
+
+        .formcard h2 {
+            font: 700 20px Manrope;
+            margin: 0
+        }
+
+        .formcard .intro {
+            color: var(--muted);
+            font-size: 12px;
+            margin: 6px 0 20px
+        }
+
+        .fields {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 13px
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px
+        }
+
+        .field.full {
+            grid-column: 1/-1
+        }
+
+        .field label {
+            font-size: 12px;
+            font-weight: 700;
+            color: #52645a
+        }
+
+        .field input,
+        .field select {
+            width: 100%;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 12px;
+            outline-color: #80b89b;
+            background: white;
+            color: var(--ink)
+        }
+
+        .subscribe {
+            width: 100%;
+            margin-top: 17px;
+            padding: 14px;
+            background: var(--green);
+            color: white;
+            font-weight: 700;
+            border: 0;
+            border-radius: 10px
+        }
+
+        .cancel-edit {
+            display: none;
+            width: 100%;
+            margin-top: 8px;
+            padding: 11px;
+            background: white;
+            color: var(--muted);
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            font-weight: 700
+        }
+
+        .note {
+            text-align: center;
+            font-size: 11px;
+            line-height: 1.5;
+            color: var(--muted);
+            margin-top: 12px
+        }
+
+        .success {
+            display: none;
+            padding: 17px;
+            background: var(--mint);
+            color: var(--green);
+            border-radius: 12px;
+            margin-top: 15px;
+            font-size: 13px;
+            line-height: 1.5
+        }
+
+        .success.show {
+            display: block
+        }
+
+        .footer {
+            border-top: 1px solid var(--line);
+            padding: 20px 0;
+            color: var(--muted);
+            font-size: 11px;
+            display: flex;
+            justify-content: space-between
+        }
+
+        .toast {
+            position: fixed;
+            top: 18px;
+            left: 50%;
+            transform: translate(-50%, -90px);
+            background: var(--ink);
+            color: white;
+            border-radius: 11px;
+            padding: 13px 18px;
+            font-size: 13px;
+            transition: .25s;
+            z-index: 8
+        }
+
+        .toast.show {
+            transform: translate(-50%, 0)
+        }
+
+        @media(max-width:600px) {
+            .wrap {
+                padding: 0 16px
+            }
+
+            .pricing {
+                grid-template-columns: 1fr
+            }
+
+            .hero {
+                padding-top: 37px
+            }
+
+            .fields {
+                grid-template-columns: 1fr
+            }
+
+            .field.full {
+                grid-column: auto
+            }
+
+            .formcard {
+                padding: 19px
+            }
+
+            .footer {
+                gap: 8px;
+                flex-direction: column
+            }
+        }
+
+        .service-manager {
+            max-width: 760px;
+            margin: 0 auto 48px
+        }
+
+        .manager-head {
+            display: flex;
+            align-items: end;
+            justify-content: space-between;
+            margin-bottom: 14px
+        }
+
+        .manager-head h2 {
+            font: 700 20px Manrope;
+            margin: 0
+        }
+
+        .manager-head p {
+            font-size: 12px;
+            color: var(--muted);
+            margin: 5px 0 0
+        }
+
+        .service-count {
+            font-size: 11px;
+            color: var(--green);
+            background: var(--mint);
+            padding: 7px 10px;
+            border-radius: 99px;
+            font-weight: 700
+        }
+
+        .service-list {
+            display: grid;
+            gap: 11px
+        }
+
+        .service-card {
+            background: white;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 14px
+        }
+
+        .service-main {
+            min-width: 0;
+            flex: 1
+        }
+
+        .service-main h3 {
+            font: 700 14px Manrope;
+            margin: 0 0 4px
+        }
+
+        .service-main p {
+            color: var(--muted);
+            font-size: 12px;
+            margin: 0
+        }
+
+        .service-meta {
+            font-size: 11px;
+            color: #68766e;
+            margin-top: 7px
+        }
+
+        .service-actions {
+            display: flex;
+            gap: 7px
+        }
+
+        .service-actions button {
+            border: 1px solid var(--line);
+            background: white;
+            border-radius: 8px;
+            padding: 8px 10px;
+            color: var(--ink);
+            font-size: 11px;
+            font-weight: 700
+        }
+
+        .service-actions .remove-service {
+            color: #a4473d
+        }
+
+        .empty-services {
+            padding: 28px;
+            border: 1px dashed var(--line);
+            border-radius: 14px;
+            text-align: center;
+            color: var(--muted);
+            font-size: 13px
+        }
+
+        .active-plan {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--green);
+            background: var(--mint);
+            padding: 12px 14px;
+            border-radius: 10px;
+            margin: 0 0 17px
+        }
+
+        .editing {
+            background: #fff9eb;
+            border-color: #e5c87a
+        }
+
+        @media(max-width:560px) {
+            .service-card {
+                align-items: flex-start;
+                flex-direction: column
+            }
+
+            .service-actions {
+                width: 100%
+            }
+
+            .service-actions button {
+                flex: 1
+            }
+
+            .manager-head {
+                align-items: start;
+                gap: 10px
+            }
+        }
+
+        .account-card {
+            max-width: 760px;
+            margin: 0 auto 24px;
+            background: white;
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: var(--shadow)
+        }
+
+        .account-card h2 {
+            font: 700 17px Manrope;
+            margin: 0
+        }
+
+        .account-card p {
+            font-size: 12px;
+            color: var(--muted);
+            margin: 5px 0 15px
+        }
+
+        .auth-actions {
+            display: flex;
+            gap: 9px;
+            margin-top: 12px
+        }
+
+        .auth-actions button {
+            border: 1px solid var(--line);
+            background: white;
+            border-radius: 9px;
+            padding: 10px 14px;
+            font-weight: 700;
+            color: var(--ink)
+        }
+
+        .auth-actions #signInButton {
+            background: var(--green);
+            color: white;
+            border-color: var(--green)
+        }
+
+        .auth-actions #manageBillingButton {
+            background: var(--mint);
+            color: var(--green);
+            border-color: var(--mint)
+        }
+    </style>
+    <style>
+        .worker-map {
+            height: 270px;
+            border-radius: 12px;
+            border: 1px solid var(--line);
+            z-index: 1
+        }
+
+        .location-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap
+        }
+
+        .location-actions button {
+            border: 1px solid var(--line);
+            background: var(--mint);
+            color: var(--green);
+            border-radius: 9px;
+            padding: 10px 13px;
+            font-weight: 700
+        }
+
+        .location-status {
+            font-size: 12px;
+            color: var(--muted)
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrap">
+        <nav class="nav">
+            <div class="brand"><span class="brandmark">⌖</span>ServiceNear</div><a href="./index.html">← Find a
+                service</a>
+        </nav>
+        <header class="hero">
+            <div class="eyebrow">FOR LOCAL PROFESSIONALS</div>
+            <h1>More local customers,<br>less time searching.</h1>
+            <p>Choose a monthly plan, create your profile, and help nearby customers find your service.</p>
+        </header>
+        <section class="pricing" aria-label="Subscription plans">
+            <article class="plan selected" data-plan="Starter" data-price="25">
+                <h2>Starter</h2>
+                <div class="desc">A simple way to get discovered</div>
+                <div class="price">25DT<small> / month</small></div>
+                <ul>
+                    <li>One professional profile</li>
+                    <li>Up to 3 listed services</li>
+                    <li>Customer ratings and reviews</li>
+                </ul><button class="choose" type="button">Selected plan</button>
+            </article>
+            <article class="plan" data-plan="Growth" data-price="50"><span class="tag">POPULAR</span>
+                <h2>Growth</h2>
+                <div class="desc">More visibility as you grow</div>
+                <div class="price">50DT<small> / month</small></div>
+                <ul>
+                    <li>One professional profile</li>
+                    <li>Unlimited listed services</li>
+                    <li>Featured placement in search</li>
+                </ul><button class="choose" type="button">Choose Growth</button>
+            </article>
+        </section>
+        <section class="account-card" id="accountCard">
+            <div>
+                <h2>Worker account</h2>
+                <p id="accountStatus">Create an account to manage your services across devices.</p>
+            </div>
+            <form id="authForm">
+                <div class="fields">
+                    <div class="field"><label for="accountEmail">Email</label><input id="accountEmail" type="email"
+                            autocomplete="email" required placeholder="you@example.com"></div>
+                    <div class="field"><label for="accountPassword">Password</label><input id="accountPassword"
+                            type="password" autocomplete="current-password" required minlength="8"
+                            placeholder="At least 8 characters"></div>
+                </div>
+                <div class="auth-actions"><button type="button" id="signUpButton">Create account</button><button
+                        type="submit" id="signInButton">Sign in</button><button type="button" id="manageBillingButton"
+                        style="display:none">Manage billing</button><button type="button" id="signOutButton"
+                        style="display:none">Sign out</button></div>
+            </form>
+        </section>
+        <section class="formcard">
+            <h2>Create your professional listing</h2>
+            <p class="intro">An active subscription lets you publish and manage services.</p>
+            <form id="workerForm">
+                <div class="fields">
+                    <div class="field"><label for="workerName">Professional or business name</label><input
+                            id="workerName" required maxlength="100" placeholder="e.g. Alex Plumbing"></div>
+                    <div class="field"><label for="workerCategory">Service category</label><select id="workerCategory">
+                            <option>Healthcare</option>
+                            <option>Home repair</option>
+                            <option>Education</option>
+                            <option>Beauty</option>
+                        </select></div>
+                    <div class="field full"><label for="workerService">Service offered</label><input id="workerService"
+                            list="workerServiceOptions" required maxlength="160" placeholder="Choose or enter a service, e.g. Emergency plumbing"><datalist id="workerServiceOptions"></datalist></div>
+                    <div class="field"><label for="workerArea">Area or neighbourhood</label><input id="workerArea"
+                            required maxlength="120" placeholder="e.g. Midtown"></div>
+                    <div class="field"><label for="workerPrice">Starting price</label><input id="workerPrice" required
+                            maxlength="40" placeholder="e.g. 100DT"></div>
+                    <div class="field"><label for="workerPhone">Public phone / WhatsApp (optional)</label><input id="workerPhone"
+                            type="tel" maxlength="40" autocomplete="tel" placeholder="e.g. +213 555 123 456"></div>
+                    <div class="field"><label for="workerEmail">Public contact email (optional)</label><input id="workerEmail"
+                            type="email" maxlength="254" autocomplete="email" placeholder="you@example.com"></div>
+                    <div class="field full"><label>Exact service location</label>
+                        <div class="location-actions"><button type="button" id="locateServiceButton">⌖ Use this device
+                                location</button><span class="location-status" id="serviceLocationStatus">Click the map
+                                to place your service pin. This location will appear publicly with your listing.</span>
+                        </div>
+                        <div class="worker-map" id="workerMap" aria-label="Choose service location on map"></div>
+                    </div>
+                </div><button class="subscribe" id="subscribeButton" type="button">Start Starter subscription ·
+                    25DT/month</button><button class="subscribe" id="publishButton" type="submit" disabled>Publish
+                    service</button><button class="cancel-edit" id="cancelEdit" type="button">Cancel editing</button>
+                <div class="note" id="billingNote">Demo mode: subscriptions are simulated. No payment is collected.
+                </div>
+                <div class="success" id="success"></div>
+            </form>
+        </section>
+        <section class="service-manager">
+            <div class="manager-head">
+                <div>
+                    <h2>Your created services</h2>
+                    <p id="planStatus">Activate a subscription to publish services.</p>
+                </div><span class="service-count" id="serviceCount">0 services</span>
+            </div>
+            <div class="active-plan" id="activePlan" style="display:none"></div>
+            <div class="service-list" id="serviceList"></div>
+            <p class="note">Demo account data is saved in this browser. A real shared service manager needs worker
+                sign-in so each worker can edit only their own listings.</p>
+        </section>
+        <footer class="footer"><span>© 2025 ServiceNear</span><span>Subscription prices shown are sample prices for the
+                demo.</span></footer>
+    </div>
+    <div class="toast" id="toast"></div>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="./config.js"></script>
+    <script src="./jobs.js"></script>
+    <script>
+        function setupJobCatalog() {
+            const categories = window.SERVICE_CATEGORIES || [];
+            const select = document.querySelector('#workerCategory');
+            const options = document.querySelector('#workerServiceOptions');
+            if (!categories.length) return;
+            const selected = select.value;
+            select.replaceChildren(...categories.map(item => new Option(item.name, item.name)));
+            select.value = categories.some(item => item.name === selected) ? selected : categories[0].name;
+            const refreshSuggestions = () => window.fillJobSuggestions?.(select.value, options);
+            select.addEventListener('change', refreshSuggestions);
+            refreshSuggestions();
+        }
+        setupJobCatalog();
+        const sharedMode = Boolean(window.SUPABASE_URL && window.SUPABASE_ANON_KEY && location.protocol !== 'file:'), listingKey = 'servicenear-demo-listings', subscriptionKey = 'servicenear-demo-subscription', sessionKey = 'servicenear-worker-session';
+        function readStored(key, fallback) { try { return JSON.parse(localStorage.getItem(key) || JSON.stringify(fallback)) } catch (error) { return fallback } }
+        function saveStored(key, value) { localStorage.setItem(key, JSON.stringify(value)) }
+        let services = sharedMode ? [] : readStored(listingKey, []).map(item => ({ ...item, id: item.id || String(Date.now()) + '-' + Math.random().toString(16).slice(2) })), demoSubscription = readStored(subscriptionKey, null), session = readStored(sessionKey, null), user = null, subscription = null, chosenPlan = demoSubscription?.plan || 'Starter', chosenPrice = demoSubscription?.price || '4.99', editingId = null, selectedCoordinates = null, workerMap = null, workerMarker = null;
+        if (!sharedMode) saveStored(listingKey, services);
+        function escapeHTML(value) { return String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char])) }
+        function showToast(message) { const el = document.querySelector('#toast'); el.textContent = message; el.classList.add('show'); setTimeout(() => el.classList.remove('show'), 3000) }
+        function supabaseUrl(path) { return window.SUPABASE_URL.replace(/\/$/, '') + path }
+        async function requestAuth(path, options = {}) { const response = await fetch(supabaseUrl('/auth/v1/' + path), { method: options.method || 'GET', headers: { apikey: window.SUPABASE_ANON_KEY, 'content-type': 'application/json', ...(options.token ? { authorization: 'Bearer ' + options.token } : {}) }, body: options.body ? JSON.stringify(options.body) : undefined }); const data = await response.json().catch(() => ({})); if (!response.ok) throw new Error(data.msg || data.message || data.error_description || data.error || 'Account request failed'); return data }
+        async function requestTable(path, options = {}) { const response = await fetch(supabaseUrl('/rest/v1/' + path), { method: options.method || 'GET', headers: { apikey: window.SUPABASE_ANON_KEY, authorization: 'Bearer ' + session.access_token, 'content-type': 'application/json', prefer: 'return=representation' }, body: options.body ? JSON.stringify(options.body) : undefined }); const data = await response.json().catch(() => []); if (!response.ok) throw new Error(data.message || data.msg || 'Database request failed'); return data }
+        function saveSession(data) { session = { ...data, expires_at: data.expires_at || Math.floor(Date.now() / 1000) + (data.expires_in || 3600) }; saveStored(sessionKey, session) }
+        async function ensureUser() { if (!session?.access_token) return null; if (session.expires_at < Date.now() / 1000 + 60) { if (!session.refresh_token) throw new Error('Your session expired. Sign in again.'); const refreshed = await requestAuth('token?grant_type=refresh_token', { method: 'POST', body: { refresh_token: session.refresh_token } }); saveSession(refreshed) } const current = await requestAuth('user', { token: session.access_token }); user = current; return current }
+        function authHeaders() { return session?.access_token ? { authorization: 'Bearer ' + session.access_token } : {} }
+        function isSubscriptionActive(record) { return Boolean(record && ['active', 'trialing'].includes(record.status) && (!record.current_period_end || new Date(record.current_period_end) > new Date())) }
+        function fromRow(row) { return { id: row.id, name: row.name, contactPhone: row.contact_phone || '', contactEmail: row.contact_email || '', job: row.service, cat: row.category, emoji: row.category === 'Healthcare' ? '🩺' : row.category === 'Home repair' ? '🛠️' : row.category === 'Education' ? '📚' : '✂️', tone: '', rating: Number(row.rating || 0), reviews: Number(row.reviews || 0), distance: .6, area: row.area, availability: row.availability || 'New listing', price: 'From ' + row.price, mapX: Number(row.map_x), mapY: Number(row.map_y), latitude: row.latitude == null ? null : Number(row.latitude), longitude: row.longitude == null ? null : Number(row.longitude) } }
+        function toRow() { return { name: document.querySelector('#workerName').value.trim(), category: document.querySelector('#workerCategory').value, service: document.querySelector('#workerService').value.trim(), area: document.querySelector('#workerArea').value.trim(), price: document.querySelector('#workerPrice').value.trim(), contact_phone: document.querySelector('#workerPhone').value.trim(), contact_email: document.querySelector('#workerEmail').value.trim(), availability: 'New listing', map_x: 24 + Math.random() * 58, map_y: 30 + Math.random() * 45, latitude: selectedCoordinates?.lat ?? null, longitude: selectedCoordinates?.lng ?? null } }
+        function setServiceLocation(lat, lng, zoom = 14) { selectedCoordinates = { lat: Number(lat), lng: Number(lng) }; if (workerMarker) workerMarker.setLatLng([selectedCoordinates.lat, selectedCoordinates.lng]); else workerMarker = L.marker([selectedCoordinates.lat, selectedCoordinates.lng]).addTo(workerMap); workerMap.setView([selectedCoordinates.lat, selectedCoordinates.lng], zoom); document.querySelector('#serviceLocationStatus').textContent = 'Pin set: ' + selectedCoordinates.lat.toFixed(5) + ', ' + selectedCoordinates.lng.toFixed(5); }
+        function updatePlanUI() { document.querySelectorAll('.plan').forEach(plan => { plan.classList.toggle('selected', plan.dataset.plan === chosenPlan); plan.querySelector('.choose').textContent = plan.dataset.plan === chosenPlan ? 'Selected plan' : 'Choose ' + plan.dataset.plan }); const active = sharedMode ? isSubscriptionActive(subscription) : Boolean(demoSubscription); const plan = sharedMode ? subscription?.plan || chosenPlan : demoSubscription?.plan || chosenPlan; const price = plan === 'Growth' ? '9.99' : '4.99'; document.querySelector('#subscribeButton').textContent = active ? 'Subscription active · ' + plan : 'Subscribe · ' + plan + ' · $' + price + '/month'; document.querySelector('#subscribeButton').disabled = sharedMode ? (!session || active) : active; document.querySelector('#publishButton').disabled = sharedMode ? (!session || !active) : !active; document.querySelector('#publishButton').textContent = editingId ? 'Save changes' : 'Publish service'; document.querySelector('#planStatus').textContent = active ? 'Subscription active · ' + plan + ' plan' : 'Activate a subscription to publish services.'; const banner = document.querySelector('#activePlan'); banner.style.display = active ? 'block' : 'none'; if (active) banner.textContent = '✓ ' + plan + ' subscription active' + (sharedMode && subscription.current_period_end ? ' · renews ' + new Date(subscription.current_period_end).toLocaleDateString() : ' · demo'); document.querySelector('#accountCard').style.display = sharedMode ? 'block' : 'none'; document.querySelector('#authForm').style.display = sharedMode && !session ? 'block' : 'none'; document.querySelector('#signOutButton').style.display = sharedMode && session ? 'inline-block' : 'none'; document.querySelector('#manageBillingButton').style.display = sharedMode && session && isSubscriptionActive(subscription) ? 'inline-block' : 'none'; document.querySelector('#accountStatus').textContent = !sharedMode ? 'Demo mode: worker account sign-in is enabled after Supabase is configured.' : session ? (user?.email || 'Signed in') : 'Sign in or create an account to manage your services.'; document.querySelector('#billingNote').textContent = sharedMode ? 'Real billing opens Stripe Checkout. Services are enabled after Stripe confirms the subscription.' : 'Demo mode: subscription activation is simulated. No payment is collected.' }
+        function renderServices() { document.querySelector('#serviceCount').textContent = services.length + ' ' + (services.length === 1 ? 'service' : 'services'); document.querySelector('#serviceList').innerHTML = services.length ? services.map(item => '<article class="service-card"><div class="service-main"><h3>' + escapeHTML(item.name) + '</h3><p>' + escapeHTML(item.job) + '</p><div class="service-meta">' + escapeHTML(item.cat) + ' · ' + escapeHTML(item.area) + ' · ' + escapeHTML(item.price) + '</div></div><div class="service-actions"><button class="edit-service" data-id="' + escapeHTML(item.id) + '">Edit</button><button class="remove-service" data-id="' + escapeHTML(item.id) + '">Remove</button></div></article>').join('') : '<div class="empty-services">No services yet. Activate a plan and add your first service.</div>'; document.querySelectorAll('.edit-service').forEach(button => button.onclick = () => startEdit(button.dataset.id)); document.querySelectorAll('.remove-service').forEach(button => button.onclick = () => removeService(button.dataset.id)) }
+        function resetForm() { editingId = null; selectedCoordinates = null; if (workerMarker) { workerMap.removeLayer(workerMarker); workerMarker = null } document.querySelector('#serviceLocationStatus').textContent = 'Click the map to place your service pin.'; document.querySelector('#workerForm').reset(); document.querySelector('.formcard h2').textContent = 'Create your professional listing'; document.querySelector('#cancelEdit').style.display = 'none'; document.querySelector('.formcard').classList.remove('editing'); updatePlanUI() }
+        function startEdit(id) { const item = services.find(service => service.id === id); if (!item) return; editingId = id; document.querySelector('#workerName').value = item.name; document.querySelector('#workerCategory').value = item.cat; document.querySelector('#workerService').value = item.job; document.querySelector('#workerArea').value = item.area; document.querySelector('#workerPrice').value = item.price.replace(/^From\s*/, ''); document.querySelector('#workerPhone').value = item.contactPhone || ''; document.querySelector('#workerEmail').value = item.contactEmail || ''; if (item.latitude != null && item.longitude != null) setServiceLocation(item.latitude, item.longitude); else { selectedCoordinates = null; if (workerMarker) { workerMap.removeLayer(workerMarker); workerMarker = null } document.querySelector('#serviceLocationStatus').textContent = 'This listing has no map pin yet; click map to add one.' } document.querySelector('.formcard h2').textContent = 'Edit your service'; document.querySelector('#cancelEdit').style.display = 'block'; document.querySelector('.formcard').classList.add('editing'); updatePlanUI(); document.querySelector('.formcard').scrollIntoView({ behavior: 'smooth' }) }
+        async function removeService(id) { const item = services.find(service => service.id === id); if (!item || !confirm('Remove ' + item.name + ' from your services?')) return; try { if (sharedMode) { await requestTable('providers?id=eq.' + encodeURIComponent(id), { method: 'DELETE' }) } services = services.filter(service => service.id !== id); if (!sharedMode) if (!sharedMode) saveStored(listingKey, services); renderServices(); showToast('Service removed.') } catch (error) { showToast(error.message) } }
+        async function loadSharedAccount() { if (!session) return; try { await ensureUser(); const rows = await requestTable('subscriptions?select=*&user_id=eq.' + encodeURIComponent(user.id)); subscription = rows[0] || null; const own = await requestTable('providers?select=*&owner_id=eq.' + encodeURIComponent(user.id) + '&order=created_at.desc'); services = own.map(fromRow); renderServices(); updatePlanUI(); if (new URLSearchParams(location.search).get('billing') === 'success' && !isSubscriptionActive(subscription)) { document.querySelector('#accountStatus').textContent = 'Payment received; waiting for subscription confirmation…'; setTimeout(() => loadSharedAccount().catch(() => { }), 2500) } } catch (error) { session = null; user = null; localStorage.removeItem(sessionKey); updatePlanUI(); showToast(error.message) } }
+        document.querySelectorAll('.plan').forEach(plan => plan.addEventListener('click', () => { if (sharedMode && isSubscriptionActive(subscription)) { showToast('Your paid plan is active. Use Manage billing to change it.'); return } chosenPlan = plan.dataset.plan; chosenPrice = plan.dataset.price; if (!sharedMode && demoSubscription) { demoSubscription = { ...demoSubscription, plan: chosenPlan, price: chosenPrice }; saveStored(subscriptionKey, demoSubscription) } updatePlanUI() }));
+        document.querySelector('#signUpButton').addEventListener('click', async () => { const email = document.querySelector('#accountEmail').value.trim(), password = document.querySelector('#accountPassword').value; if (!email || password.length < 8) { showToast('Enter an email and a password of at least 8 characters.'); return } try { const data = await requestAuth('signup', { method: 'POST', body: { email, password } }); if (data.access_token) { saveSession(data); await loadSharedAccount() } else { document.querySelector('#accountStatus').textContent = 'Check your email to confirm your account, then sign in.'; showToast('Confirmation email sent.') } } catch (error) { showToast(error.message) } });
+        document.querySelector('#authForm').addEventListener('submit', async event => { event.preventDefault(); try { const data = await requestAuth('token?grant_type=password', { method: 'POST', body: { email: document.querySelector('#accountEmail').value.trim(), password: document.querySelector('#accountPassword').value } }); saveSession(data); await loadSharedAccount() } catch (error) { showToast(error.message) } });
+        document.querySelector('#manageBillingButton').addEventListener('click', async () => { try { const response = await fetch('/api/create-portal-session', { method: 'POST', headers: authHeaders() }); const data = await response.json(); if (!response.ok) throw new Error(data.error || 'Could not open billing.'); location.href = data.url } catch (error) { showToast(error.message) } }); document.querySelector('#signOutButton').addEventListener('click', async () => { try { if (session?.access_token) await requestAuth('logout', { method: 'POST', token: session.access_token }) } catch { } session = null; user = null; subscription = null; services = []; localStorage.removeItem(sessionKey); renderServices(); updatePlanUI() });
+        document.querySelector('#subscribeButton').addEventListener('click', async () => { if (sharedMode) { if (!session) { showToast('Sign in to subscribe.'); return } try { const response = await fetch('/api/create-checkout-session', { method: 'POST', headers: { 'content-type': 'application/json', ...authHeaders() }, body: JSON.stringify({ plan: chosenPlan }) }); const data = await response.json(); if (!response.ok) throw new Error(data.error || 'Could not start checkout.'); location.href = data.url } catch (error) { showToast(error.message) } return } demoSubscription = { plan: chosenPlan, price: chosenPrice, status: 'demo-active' }; saveStored(subscriptionKey, demoSubscription); updatePlanUI(); showToast('Demo subscription activated. No payment collected.') });
+        document.querySelector('#workerForm').addEventListener('submit', async event => { event.preventDefault(); const active = sharedMode ? isSubscriptionActive(subscription) : Boolean(demoSubscription); if (!active) { showToast(sharedMode ? 'Activate a paid subscription before publishing.' : 'Activate a demo plan first.'); return } const data = toRow(); if (!data.name || !data.service || !data.area || !data.price) return; if (!selectedCoordinates) { showToast('Choose the service location on the map or use this device location.'); return } if (!sharedMode && demoSubscription.plan === 'Starter' && !editingId && services.length >= 3) { showToast('Starter includes up to 3 services. Choose Growth for unlimited listings.'); return } try { if (sharedMode) { if (editingId) { const saved = await requestTable('providers?id=eq.' + encodeURIComponent(editingId), { method: 'PATCH', body: data }); services = services.map(item => item.id === editingId ? fromRow(saved[0]) : item) } else { const saved = await requestTable('providers?select=*', { method: 'POST', body: data }); services.unshift(fromRow(saved[0])) } } else if (editingId) { services = services.map(item => item.id === editingId ? { ...item, name: data.name, job: data.service, cat: data.category, area: data.area, price: 'From ' + data.price, contactPhone: data.contact_phone, contactEmail: data.contact_email, emoji: data.category === 'Healthcare' ? '🩺' : data.category === 'Home repair' ? '🛠️' : data.category === 'Education' ? '📚' : '✂️' } : item) } else { services.unshift({ id: globalThis.crypto?.randomUUID?.() || String(Date.now()) + '-' + Math.random().toString(16).slice(2), name: data.name, job: data.service, cat: data.category, emoji: data.category === 'Healthcare' ? '🩺' : data.category === 'Home repair' ? '🛠️' : data.category === 'Education' ? '📚' : '✂️', tone: '', rating: 0, reviews: 0, distance: .6, area: data.area, availability: 'New listing', price: 'From ' + data.price, contactPhone: data.contact_phone, contactEmail: data.contact_email, mapX: data.map_x, mapY: data.map_y, latitude: data.latitude, longitude: data.longitude }) } if (!sharedMode) if (!sharedMode) saveStored(listingKey, services); renderServices(); document.querySelector('#success').textContent = editingId ? 'Service details updated.' : 'Service published under your subscription.'; document.querySelector('#success').classList.add('show'); showToast(editingId ? 'Changes saved.' : 'Service published!'); resetForm() } catch (error) { showToast(error.message) } });
+        document.querySelector('#cancelEdit').addEventListener('click', resetForm);
+        workerMap = L.map('workerMap').setView([20, 0], 2); L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap contributors' }).addTo(workerMap); workerMap.on('click', event => setServiceLocation(event.latlng.lat, event.latlng.lng)); document.querySelector('#locateServiceButton').addEventListener('click', () => { const status = document.querySelector('#serviceLocationStatus'); if (!navigator.geolocation) { status.textContent = 'Location is unavailable in this browser.'; return } status.textContent = 'Finding this device location…'; navigator.geolocation.getCurrentPosition(position => setServiceLocation(position.coords.latitude, position.coords.longitude, 15), error => { status.textContent = error.code === 1 ? 'Location permission denied. Click the map to set a pin.' : 'Could not find location. Click the map to set a pin.' }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 }) }); setTimeout(() => workerMap.invalidateSize(), 100);
+
+        if (sharedMode) { updatePlanUI(); renderServices(); if (session) loadSharedAccount(); if (new URLSearchParams(location.search).get('billing') === 'cancelled') showToast('Checkout was cancelled.') } else { updatePlanUI(); renderServices() }
+    </script>
+</body>
+
+</html>

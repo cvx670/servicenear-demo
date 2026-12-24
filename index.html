@@ -1,0 +1,1215 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f7f8f4">
+    <title>ServiceNear — Find help nearby</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+        :root {
+            --ink: #192c27;
+            --muted: #718078;
+            --green: #176b50;
+            --mint: #e8f3eb;
+            --line: #e6ebe6;
+            --paper: #f7f8f4;
+            --white: #fff;
+            --amber: #e7a83e;
+            --shadow: 0 14px 40px #1e38200d
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            background: var(--paper);
+            color: var(--ink);
+            font-family: 'DM Sans', sans-serif
+        }
+
+        button,
+        input,
+        select {
+            font: inherit
+        }
+
+        button {
+            cursor: pointer
+        }
+
+        .wrap {
+            max-width: 1160px;
+            padding: 0 28px;
+            margin: auto
+        }
+
+        .nav {
+            height: 76px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #e8ece7
+        }
+
+        .brand {
+            font: 800 22px Manrope, sans-serif;
+            letter-spacing: -1px;
+            display: flex;
+            gap: 10px;
+            align-items: center
+        }
+
+        .brandmark {
+            width: 34px;
+            height: 34px;
+            border-radius: 11px;
+            background: var(--green);
+            color: white;
+            display: grid;
+            place-items: center;
+            font-size: 17px
+        }
+
+        .navlinks {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+            color: #53625a;
+            font-size: 14px
+        }
+
+        .nav a {
+            color: inherit;
+            text-decoration: none
+        }
+
+        .nav .join {
+            background: var(--ink);
+            color: white;
+            border: 0;
+            border-radius: 999px;
+            padding: 12px 18px;
+            font-weight: 700
+        }
+
+        .hero {
+            padding: 57px 0 36px;
+            display: grid;
+            grid-template-columns: 1.1fr .9fr;
+            gap: 36px;
+            align-items: center
+        }
+
+        .eyebrow {
+            color: var(--green);
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1.4px;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            gap: 8px
+        }
+
+        .dot {
+            width: 7px;
+            height: 7px;
+            background: #45a477;
+            border-radius: 50%
+        }
+
+        h1 {
+            font: 800 clamp(38px, 5vw, 58px)/1.06 Manrope, sans-serif;
+            letter-spacing: -2.5px;
+            margin: 16px 0
+        }
+
+        .hero p {
+            color: var(--muted);
+            font-size: 16px;
+            line-height: 1.7;
+            max-width: 480px
+        }
+
+        .searchbox {
+            margin-top: 28px;
+            background: white;
+            border: 1px solid var(--line);
+            border-radius: 15px;
+            padding: 7px;
+            display: flex;
+            align-items: center;
+            box-shadow: var(--shadow);
+            max-width: 610px
+        }
+
+        .searchbox input {
+            border: 0;
+            outline: 0;
+            min-width: 0;
+            padding: 14px 13px;
+            color: var(--ink);
+            flex: 1
+        }
+
+        .searchbox .loc {
+            width: 160px;
+            border-left: 1px solid var(--line)
+        }
+
+        .searchbox button {
+            border: 0;
+            background: var(--green);
+            color: white;
+            border-radius: 10px;
+            padding: 14px 20px;
+            font-weight: 700
+        }
+
+        .trusted {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 14px
+        }
+
+        .heroart {
+            height: 290px;
+            background: #e8f1e9;
+            border-radius: 25px;
+            position: relative;
+            overflow: hidden;
+            padding: 28px
+        }
+
+        .sun {
+            position: absolute;
+            width: 210px;
+            height: 210px;
+            background: #d4e9d8;
+            border-radius: 50%;
+            right: -22px;
+            top: -63px
+        }
+
+        .mapgrid {
+            position: absolute;
+            inset: 0;
+            opacity: .48;
+            background: linear-gradient(26deg, transparent 47%, white 48%, white 50%, transparent 51%), linear-gradient(145deg, transparent 43%, white 44%, white 46%, transparent 47%), linear-gradient(90deg, transparent 62%, white 63%, white 64%, transparent 65%);
+            background-size: 180px 130px, 220px 160px, 160px 100%
+        }
+
+        .maplabel {
+            position: absolute;
+            background: white;
+            border: 1px solid #e7eee8;
+            border-radius: 12px;
+            padding: 10px 13px;
+            box-shadow: var(--shadow);
+            font-size: 12px;
+            font-weight: 700;
+            display: flex;
+            gap: 8px;
+            align-items: center
+        }
+
+        .maplabel small {
+            display: block;
+            color: var(--muted);
+            font-size: 10px;
+            font-weight: 500;
+            margin-top: 3px
+        }
+
+        .pin {
+            position: absolute;
+            width: 42px;
+            height: 42px;
+            border-radius: 50% 50% 50% 8px;
+            transform: rotate(-45deg);
+            background: var(--green);
+            display: grid;
+            place-items: center;
+            color: white;
+            box-shadow: 0 7px 16px #176b5030
+        }
+
+        .pin span {
+            transform: rotate(45deg)
+        }
+
+        .heroart .cardmini {
+            position: absolute;
+            left: 22px;
+            bottom: 23px;
+            background: white;
+            border-radius: 14px;
+            padding: 12px 15px;
+            box-shadow: var(--shadow);
+            font-size: 12px
+        }
+
+        .cardmini b {
+            display: block;
+            margin-bottom: 4px
+        }
+
+        .rating {
+            color: #c8881a
+        }
+
+        .sectionhead {
+            display: flex;
+            align-items: end;
+            justify-content: space-between;
+            margin: 30px 0 17px
+        }
+
+        .sectionhead h2 {
+            font: 700 23px Manrope, sans-serif;
+            margin: 0;
+            letter-spacing: -.7px
+        }
+
+        .sectionhead p {
+            color: var(--muted);
+            margin: 6px 0 0;
+            font-size: 13px
+        }
+
+        .categories {
+            display: flex;
+            gap: 9px;
+            overflow: auto;
+            padding: 1px 0 5px
+        }
+
+        .chip {
+            white-space: nowrap;
+            padding: 10px 15px;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            background: white;
+            color: #52645a;
+            font-size: 13px
+        }
+
+        .chip.active {
+            background: var(--ink);
+            color: white;
+            border-color: var(--ink)
+        }
+
+        .resultsbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 24px 0 14px
+        }
+
+        .resultsbar strong {
+            font: 700 17px Manrope
+        }
+
+        .resultsbar select {
+            border: 1px solid var(--line);
+            background: white;
+            border-radius: 9px;
+            padding: 9px 12px;
+            color: #53625a
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 17px
+        }
+
+        .provider {
+            background: white;
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 18px;
+            transition: .2s
+        }
+
+        .provider:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow)
+        }
+
+        .provider-top {
+            display: flex;
+            gap: 13px;
+            align-items: center
+        }
+
+        .avatar {
+            width: 52px;
+            height: 52px;
+            border-radius: 15px;
+            background: #e8f3eb;
+            display: grid;
+            place-items: center;
+            font-size: 25px;
+            flex: none
+        }
+
+        .avatar.blue {
+            background: #e9f0f8
+        }
+
+        .avatar.peach {
+            background: #faeee3
+        }
+
+        .avatar.purple {
+            background: #f0eafa
+        }
+
+        .avatar.yellow {
+            background: #f8f2df
+        }
+
+        .avatar.pink {
+            background: #f8e9e9
+        }
+
+        .provider h3 {
+            margin: 0 0 4px;
+            font: 700 15px Manrope
+        }
+
+        .profession {
+            font-size: 12px;
+            color: var(--muted)
+        }
+
+        .verified {
+            margin-left: auto;
+            color: var(--green);
+            font-size: 16px
+        }
+
+        .meta {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 16px 0;
+            color: #65736b;
+            font-size: 12px
+        }
+
+        .meta span:first-child {
+            color: #bb811d;
+            font-weight: 700
+        }
+
+        .line {
+            height: 1px;
+            background: var(--line)
+        }
+
+        .cardbottom {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 13px
+        }
+
+        .availability {
+            color: var(--green);
+            font-size: 11px;
+            font-weight: 700
+        }
+
+        .profilebtn {
+            border: 1px solid var(--line);
+            background: white;
+            color: var(--ink);
+            border-radius: 9px;
+            padding: 9px 13px;
+            font-weight: 700;
+            font-size: 12px
+        }
+
+        .profilebtn:hover {
+            border-color: var(--green);
+            color: var(--green)
+        }
+
+        .contact-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding: 11px 0 2px;
+            font-size: 12px;
+            font-weight: 700
+        }
+
+        .contact-links a {
+            color: var(--green);
+            text-decoration: none
+        }
+
+        .contact-links a:hover {
+            text-decoration: underline
+        }
+
+        .empty {
+            grid-column: 1/-1;
+            background: white;
+            border: 1px dashed var(--line);
+            border-radius: 16px;
+            padding: 40px;
+            text-align: center;
+            color: var(--muted)
+        }
+
+        .chat-launch {
+            position: fixed;
+            right: 26px;
+            bottom: 24px;
+            z-index: 1101;
+            border: 0;
+            border-radius: 999px;
+            background: var(--green);
+            color: white;
+            padding: 14px 19px;
+            box-shadow: 0 8px 25px #176b5040;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 9px
+        }
+
+        .chatpanel {
+            position: fixed;
+            right: 26px;
+            bottom: 88px;
+            width: min(365px, calc(100vw - 32px));
+            height: 470px;
+            background: white;
+            border: 1px solid var(--line);
+            border-radius: 19px;
+            box-shadow: 0 24px 80px #172a2340;
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            z-index: 1100
+        }
+
+        .chatpanel.open {
+            display: flex
+        }
+
+        .chathead {
+            background: var(--green);
+            color: white;
+            padding: 17px;
+            display: flex;
+            align-items: center;
+            gap: 11px
+        }
+
+        .boticon {
+            width: 37px;
+            height: 37px;
+            background: #ffffff28;
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            font-size: 18px
+        }
+
+        .chathead b {
+            display: block;
+            font: 700 14px Manrope
+        }
+
+        .chathead small {
+            opacity: .8;
+            font-size: 11px
+        }
+
+        .close {
+            margin-left: auto;
+            color: white;
+            background: none;
+            border: 0;
+            font-size: 22px
+        }
+
+        .messages {
+            padding: 15px;
+            overflow: auto;
+            flex: 1;
+            background: #fbfcfa
+        }
+
+        .msg {
+            max-width: 88%;
+            padding: 11px 13px;
+            border-radius: 13px;
+            margin: 0 0 10px;
+            font-size: 13px;
+            line-height: 1.5;
+            background: #edf3ee
+        }
+
+        .msg.user {
+            margin-left: auto;
+            background: var(--green);
+            color: white;
+            border-bottom-right-radius: 4px
+        }
+
+        .msg.bot {
+            border-bottom-left-radius: 4px
+        }
+
+        .quick {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-top: 8px
+        }
+
+        .quick button {
+            border: 1px solid #dce8df;
+            background: white;
+            border-radius: 999px;
+            color: var(--green);
+            padding: 7px 10px;
+            font-size: 11px
+        }
+
+        .chatinput {
+            display: flex;
+            gap: 8px;
+            border-top: 1px solid var(--line);
+            padding: 11px
+        }
+
+        .chatinput input {
+            min-width: 0;
+            flex: 1;
+            border: 0;
+            outline: 0;
+            padding: 8px
+        }
+
+        .chatinput button {
+            border: 0;
+            background: var(--green);
+            color: white;
+            border-radius: 9px;
+            width: 38px;
+            font-size: 17px
+        }
+
+        .footer {
+            margin-top: 55px;
+            padding: 24px 0;
+            border-top: 1px solid var(--line);
+            color: var(--muted);
+            font-size: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 12px 20px
+        }
+
+        .footer-contact {
+            text-align: right;
+            line-height: 1.7
+        }
+
+        .footer-contact a {
+            color: var(--green);
+            text-decoration: none
+        }
+
+        .footer-contact a:hover {
+            text-decoration: underline
+        }
+
+        .toast {
+            position: fixed;
+            top: 18px;
+            left: 50%;
+            transform: translate(-50%, -90px);
+            background: var(--ink);
+            color: white;
+            border-radius: 11px;
+            padding: 13px 18px;
+            font-size: 13px;
+            transition: .25s;
+            z-index: 1300
+        }
+
+        .toast.show {
+            transform: translate(-50%, 0)
+        }
+
+        @media(max-width:800px) {
+            .hero {
+                grid-template-columns: 1fr
+            }
+
+            .heroart {
+                height: 230px
+            }
+
+            .grid {
+                grid-template-columns: repeat(2, 1fr)
+            }
+
+            .navlinks {
+                gap: 15px
+            }
+
+            .navlinks a:first-child {
+                display: none
+            }
+        }
+
+        @media(max-width:560px) {
+            .wrap {
+                padding: 0 17px
+            }
+
+            .nav {
+                height: 65px
+            }
+
+            .navlinks a:not(.join) {
+                display: none
+            }
+
+            .hero {
+                padding-top: 38px
+            }
+
+            .heroart {
+                height: 190px
+            }
+
+            .searchbox {
+                flex-wrap: wrap
+            }
+
+            .searchbox input {
+                width: calc(100% - 12px);
+                flex: auto
+            }
+
+            .searchbox .loc {
+                width: 53%;
+                border-left: 0;
+                border-top: 1px solid var(--line)
+            }
+
+            .searchbox button {
+                flex: 1;
+                padding: 12px 10px
+            }
+
+            .grid {
+                grid-template-columns: 1fr
+            }
+
+            .sectionhead h2 {
+                font-size: 20px
+            }
+
+            .chat-launch {
+                right: 16px;
+                bottom: 16px
+            }
+
+            .chatpanel {
+                right: 16px;
+                bottom: 78px
+            }
+
+            .footer {
+                gap: 15px;
+                flex-direction: column
+            }
+
+            .footer-contact {
+                text-align: left
+            }
+        }
+
+        .searchbox .locate {
+            padding: 11px 12px;
+            background: #edf4ef;
+            color: var(--green);
+            font-size: 16px;
+            margin-right: 5px
+        }
+
+        .mapPins {
+            position: absolute;
+            inset: 0;
+            z-index: 2
+        }
+
+        .pin {
+            border: 0;
+            padding: 0;
+            transform: translate(-50%, -100%) rotate(-45deg);
+            z-index: 2
+        }
+
+        .pin span {
+            transform: rotate(45deg)
+        }
+
+        .pin.newpin {
+            background: #d9983a
+        }
+
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: #12251f77;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 1200
+        }
+
+        .modal-backdrop.open {
+            display: flex
+        }
+
+        .modal {
+            width: min(480px, 100%);
+            background: #fff;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 25px 80px #10251e44
+        }
+
+        .modal-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: start
+        }
+
+        .modal h2 {
+            font: 800 24px Manrope;
+            margin: 0 0 6px
+        }
+
+        .modal p {
+            font-size: 13px;
+            color: var(--muted);
+            margin: 0 0 18px;
+            line-height: 1.5
+        }
+
+        .modal-x {
+            border: 0;
+            background: #f1f4f1;
+            border-radius: 50%;
+            width: 34px;
+            height: 34px;
+            font-size: 20px;
+            color: var(--ink)
+        }
+
+        .formgrid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px
+        }
+
+        .formfield {
+            display: flex;
+            flex-direction: column;
+            gap: 6px
+        }
+
+        .formfield.full {
+            grid-column: 1/-1
+        }
+
+        .formfield label {
+            font-size: 12px;
+            font-weight: 700;
+            color: #52645a
+        }
+
+        .formfield input,
+        .formfield select {
+            width: 100%;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 12px;
+            background: white;
+            color: var(--ink);
+            outline-color: #80b89b
+        }
+
+        .submit-listing {
+            margin-top: 17px;
+            width: 100%;
+            border: 0;
+            background: var(--green);
+            color: white;
+            border-radius: 10px;
+            padding: 13px;
+            font-weight: 700
+        }
+
+        .dataset-note {
+            margin-top: 12px;
+            font-size: 11px;
+            color: var(--muted);
+            text-align: center
+        }
+
+        @media(max-width:560px) {
+            .formgrid {
+                grid-template-columns: 1fr
+            }
+
+            .formfield.full {
+                grid-column: auto
+            }
+        }
+    </style>
+    <style>
+        .heroart {
+            padding: 0;
+            background: #e8f1e9
+        }
+
+        #serviceMap {
+            height: 100%;
+            width: 100%;
+            border-radius: inherit
+        }
+
+        .map-hint {
+            position: absolute;
+            z-index: 500;
+            left: 12px;
+            bottom: 12px;
+            background: #fff;
+            border-radius: 9px;
+            padding: 8px 10px;
+            font-size: 11px;
+            box-shadow: var(--shadow)
+        }
+    </style>
+    <style>
+        .review-link {
+            border: 0;
+            background: transparent;
+            padding: 5px 0 12px;
+            color: var(--green);
+            font-weight: 700;
+            font-size: 12px
+        }
+
+        .review-list {
+            max-height: 220px;
+            overflow: auto;
+            margin: 12px 0
+        }
+
+        .review-item {
+            padding: 11px 12px;
+            background: #f5f8f4;
+            border-radius: 11px;
+            margin-bottom: 8px
+        }
+
+        .review-item b {
+            font-size: 12px
+        }
+
+        .review-item p {
+            margin: 5px 0 0 !important;
+            font-size: 12px !important;
+            color: #52645a !important
+        }
+
+        .review-form {
+            border-top: 1px solid var(--line);
+            padding-top: 15px
+        }
+
+        .review-form .formfield {
+            margin-bottom: 10px
+        }
+
+        .review-form textarea {
+            width: 100%;
+            min-height: 88px;
+            resize: vertical;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 11px;
+            font: inherit;
+            font-size: 13px
+        }
+
+        .review-empty {
+            padding: 16px;
+            text-align: center;
+            color: var(--muted);
+            font-size: 12px
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrap">
+        <nav class="nav">
+            <div class="brand"><span class="brandmark">⌖</span>ServiceNear</div>
+            <div class="navlinks"><a href="#browse">Explore services</a><a href="#how">How it works</a><a class="join"
+                    href="./workers.html">For professionals · Subscribe ↗</a></div>
+        </nav>
+        <main>
+            <section class="hero">
+                <div>
+                    <div class="eyebrow"><i class="dot"></i> LOCAL HELP, MADE SIMPLE</div>
+                    <h1>The right help,<br>closer to home.</h1>
+                    <p>Find trusted professionals around you. Compare ratings, check availability, and book with
+                        confidence.</p>
+                    <div class="searchbox"><input id="search" placeholder="What service do you need?"
+                            aria-label="Service"><input class="loc" id="location" placeholder="⌖  Your area"
+                            aria-label="Your area"><button class="locate" id="locateBtn" title="Use my location"
+                            aria-label="Use my location">⌖</button><button id="searchBtn">Find a pro →</button></div>
+                    <div class="trusted" id="locationStatus">✦ &nbsp;Discover local professionals, all in one place
+                    </div>
+                </div>
+                <div class="heroart">
+                    <div id="serviceMap" aria-label="Map of provider service locations"></div>
+                    <div class="map-hint" id="mapCount">Pins show locations added by professionals</div>
+                </div>
+            </section>
+            <section id="browse">
+                <div class="sectionhead">
+                    <div>
+                        <h2>What can we help you find?</h2>
+                        <p>Browse popular services in your area</p>
+                    </div>
+                </div>
+                <div class="categories" id="categories"><button class="chip active" data-cat="All">✨ All services</button></div>
+                <div class="resultsbar"><strong id="resultTitle">Popular professionals</strong><select id="sort">
+                        <option value="recommended">Recommended</option>
+                        <option value="rating">Top rated</option>
+                        <option value="distance">Nearest first</option>
+                    </select></div>
+                <div class="grid" id="providers"></div>
+            </section>
+        </main>
+        <footer class="footer" id="how"><span>© 2025 ServiceNear · Find your local expert</span><span>Made for your
+                neighbourhood ♡</span><span class="footer-contact"><strong>Project owners:</strong> AWS MICHLAOUI &amp; ADEM FADHLEOUI<br><a href="mailto:maouesamichlaoui@gmail.com">maouesamichlaoui@gmail.com</a> · <a href="mailto:ademfadhlaoui37@gmail.com">ademfadhlaoui37@gmail.com</a></span></footer>
+    </div>
+    <div class="modal-backdrop" id="listingModal" onclick="if(event.target===this)closeListing()">
+        <section class="modal" role="dialog" aria-modal="true" aria-labelledby="listingTitle">
+            <div class="modal-head">
+                <div>
+                    <h2 id="listingTitle">List your service</h2>
+                    <p>Add your business to ServiceNear. Your listing will appear in the demo search results and map.
+                    </p>
+                </div><button type="button" class="modal-x" onclick="closeListing()" aria-label="Close">×</button>
+            </div>
+            <form id="listingForm">
+                <div class="formgrid">
+                    <div class="formfield"><label for="workerName">Professional or business name</label><input
+                            id="workerName" required placeholder="e.g. Alex Plumbing"></div>
+                    <div class="formfield"><label for="workerCategory">Service category</label><select
+                            id="workerCategory">
+                            <option>Healthcare</option>
+                            <option>Home repair</option>
+                            <option>Education</option>
+                            <option>Beauty</option>
+                        </select></div>
+                    <div class="formfield full"><label for="workerService">Service offered</label><input
+                            id="workerService" list="workerServiceOptions" required placeholder="Choose or enter a service, e.g. Emergency plumbing"><datalist id="workerServiceOptions"></datalist></div>
+                    <div class="formfield"><label for="workerArea">Area or neighbourhood</label><input id="workerArea"
+                            required placeholder="e.g. Midtown"></div>
+                    <div class="formfield"><label for="workerPrice">Starting price</label><input id="workerPrice"
+                            required placeholder="e.g. $40"></div>
+                    <div class="formfield"><label for="workerPhone">Public phone / WhatsApp (optional)</label><input id="workerPhone"
+                            type="tel" maxlength="40" autocomplete="tel" placeholder="e.g. +213 555 123 456"></div>
+                    <div class="formfield"><label for="workerEmail">Public contact email (optional)</label><input id="workerEmail"
+                            type="email" maxlength="254" autocomplete="email" placeholder="you@example.com"></div>
+                </div><button class="submit-listing" type="submit">Publish my service →</button>
+                <div class="dataset-note" id="datasetNote">Listings are saved locally until Supabase is connected; map
+                    pins are illustrative.</div>
+            </form>
+        </section>
+    </div>
+    <div class="modal-backdrop" id="reviewModal" onclick="if(event.target===this)closeReviews()">
+        <section class="modal" role="dialog" aria-modal="true" aria-labelledby="reviewTitle">
+            <div class="modal-head">
+                <div>
+                    <h2 id="reviewTitle">Service reviews</h2>
+                    <p id="reviewSubtitle">Share your experience with this professional.</p>
+                </div><button type="button" class="modal-x" onclick="closeReviews()" aria-label="Close">×</button>
+            </div>
+            <div class="review-list" id="reviewList">
+                <div class="review-empty">Loading reviews…</div>
+            </div>
+            <form id="reviewForm" class="review-form">
+                <div class="formgrid">
+                    <div class="formfield"><label for="reviewName">Your name (optional)</label><input id="reviewName"
+                            maxlength="80" placeholder="Customer"></div>
+                    <div class="formfield"><label for="reviewRating">Your rating</label><select id="reviewRating"
+                            required>
+                            <option value="5">★★★★★ · Excellent</option>
+                            <option value="4">★★★★☆ · Good</option>
+                            <option value="3">★★★☆☆ · Okay</option>
+                            <option value="2">★★☆☆☆ · Poor</option>
+                            <option value="1">★☆☆☆☆ · Bad</option>
+                        </select></div>
+                    <div class="formfield full"><label for="reviewComment">Your comment</label><textarea
+                            id="reviewComment" required minlength="3" maxlength="1000"
+                            placeholder="How was your experience?"></textarea></div>
+                </div><button class="submit-listing" type="submit">Post review</button>
+            </form>
+        </section>
+    </div><button class="chat-launch" id="chatLaunch">✦ &nbsp;Ask our assistant</button>
+    <section class="chatpanel" id="chatpanel">
+        <div class="chathead">
+            <div class="boticon">✦</div>
+            <div><b>ServiceNear assistant</b><small>Here to help you find the right pro</small></div><button
+                class="close" id="closeChat" aria-label="Close chat">×</button>
+        </div>
+        <div class="messages" id="messages">
+            <div class="msg bot">Hi! Tell me what you need help with, and I’ll find nearby professionals for you. 😊<div
+                    class="quick"><button data-prompt="I need a doctor">Find a doctor</button><button
+                        data-prompt="I need a plumber">Find a plumber</button><button data-prompt="I need a tutor">Find
+                        a tutor</button></div>
+            </div>
+        </div>
+        <div class="chatinput"><input id="chatText" placeholder="Describe what you need…"><button id="sendChat"
+                aria-label="Send">➤</button></div>
+    </section>
+    <div class="toast" id="toast"></div>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="./config.js"></script>
+    <script src="./jobs.js"></script>
+    <script>
+        function setupJobCatalog() {
+            const categories = window.SERVICE_CATEGORIES || [];
+            const select = document.querySelector('#workerCategory');
+            const options = document.querySelector('#workerServiceOptions');
+            const chips = document.querySelector('#categories');
+            if (!categories.length) return;
+            const selected = select.value;
+            select.replaceChildren(...categories.map(item => new Option(item.name, item.name)));
+            select.value = categories.some(item => item.name === selected) ? selected : categories[0].name;
+            categories.forEach(item => {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'chip';
+                button.dataset.cat = item.name;
+                button.textContent = `${item.icon} ${item.name}`;
+                chips.append(button);
+            });
+            const refreshSuggestions = () => window.fillJobSuggestions?.(select.value, options);
+            select.addEventListener('change', refreshSuggestions);
+            refreshSuggestions();
+        }
+        setupJobCatalog();
+        const demoPros = [
+            { name: 'Dr. Maya Chen', job: 'Family doctor · General practice', cat: 'Healthcare', emoji: '👩🏻‍⚕️', tone: '', rating: 4.9, reviews: 128, distance: null, area: 'Midtown', availability: 'Available today', price: 'From $45' },
+            { name: 'BrightSide Plumbing', job: 'Plumbing · Emergency repairs', cat: 'Home repair', emoji: '🔧', tone: 'blue', rating: 4.8, reviews: 96, distance: null, area: 'West End', availability: 'Available in 2 hrs', price: 'From $60' },
+            { name: 'Elena Rossi', job: 'Math & science tutor', cat: 'Education', emoji: '👩🏻‍🏫', tone: 'peach', rating: 5.0, reviews: 54, distance: null, area: 'Midtown', availability: 'Available tomorrow', price: 'From $30' },
+            { name: 'Dr. Samir Patel', job: 'Dentist · Family dentistry', cat: 'Healthcare', emoji: '🦷', tone: 'purple', rating: 4.8, reviews: 203, distance: null, area: 'Riverside', availability: 'Available today', price: 'From $55' },
+            { name: 'Studio June', job: 'Hair salon · Colour & styling', cat: 'Beauty', emoji: '✂️', tone: 'pink', rating: 4.9, reviews: 87, distance: null, area: 'Old Town', availability: 'Available Friday', price: 'From $35' },
+            { name: 'Northside Electric', job: 'Electrician · Home safety', cat: 'Home repair', emoji: '💡', tone: 'yellow', rating: 4.7, reviews: 61, distance: null, area: 'Northside', availability: 'Available tomorrow', price: 'From $50' }
+        ]; let savedPros = []; try { savedPros = JSON.parse(localStorage.getItem('servicenear-demo-listings') || '[]') } catch (e) { } let pros = [...demoPros, ...savedPros]; let category = 'All', query = '', sortBy = 'recommended'; const databaseReady = Boolean(window.SUPABASE_URL && window.SUPABASE_ANON_KEY); async function databaseFetch(path, options = {}) { const response = await fetch(window.SUPABASE_URL.replace(/\/$/, '') + '/rest/v1/' + path, { method: options.method || 'GET', headers: { apikey: window.SUPABASE_ANON_KEY, Authorization: 'Bearer ' + window.SUPABASE_ANON_KEY, 'Content-Type': 'application/json', Prefer: 'return=representation' }, body: options.body }); if (!response.ok) throw new Error(await response.text()); return response.status === 204 ? [] : response.json() }
+        const reviewStorageKey = 'servicenear-demo-reviews'; let activeReviewProvider = null;
+        function escapeHTML(value) { return String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char])) }
+        function readDemoReviews() { try { return JSON.parse(localStorage.getItem(reviewStorageKey) || '{}') } catch { return {} } }
+        function updateLocalReviewAverage(provider, items) { const baseCount = Number(provider.baseReviews ?? provider.reviews ?? 0), baseRating = Number(provider.baseRating ?? provider.rating ?? 0), total = items.reduce((sum, item) => sum + Number(item.rating || 0), 0); provider.rating = Number((baseCount + items.length ? ((baseRating * baseCount + total) / (baseCount + items.length)) : baseRating).toFixed(1)); provider.reviews = baseCount + items.length }
+        async function loadLocalReviewData() { if (location.protocol === 'file:') { const saved = readDemoReviews(); for (const provider of pros) updateLocalReviewAverage(provider, saved[String(provider.id || provider.name)] || []); return } try { const response = await fetch('/api/reviews'); if (!response.ok) throw new Error('Local review database unavailable'); const data = await response.json(); for (const provider of pros) { provider.baseRating = Number(provider.rating || 0); provider.baseReviews = Number(provider.reviews || 0); updateLocalReviewAverage(provider, data.reviewsByProvider?.[String(provider.id || provider.name)] || []) } } catch (error) { const saved = readDemoReviews(); for (const provider of pros) updateLocalReviewAverage(provider, saved[String(provider.id || provider.name)] || []) } }
+        function renderReviews(items) { document.querySelector('#reviewList').innerHTML = items.length ? items.map(item => '<article class="review-item"><b>' + escapeHTML(item.reviewer_name || item.name || 'Customer') + ' · <span class="rating">' + ('★'.repeat(Number(item.rating || 0))) + ('☆'.repeat(5 - Number(item.rating || 0))) + '</span></b><p>' + escapeHTML(item.comment) + '</p></article>').join('') : '<div class="review-empty">No written reviews yet. Be the first to share your experience.</div>' }
+        async function refreshReviews() { if (!activeReviewProvider) return; try { let items; if (databaseReady && activeReviewProvider.id) { items = await databaseFetch('provider_reviews?select=id,reviewer_name,rating,comment,created_at&provider_id=eq.' + encodeURIComponent(activeReviewProvider.id) + '&order=created_at.desc&limit=30') } else { const key = String(activeReviewProvider.id || activeReviewProvider.name); if (location.protocol === 'file:') { items = readDemoReviews()[key] || [] } else { const response = await fetch('/api/reviews?providerKey=' + encodeURIComponent(key)); if (!response.ok) throw new Error('Could not read the local review database.'); items = (await response.json()).reviews; updateLocalReviewAverage(activeReviewProvider, items); document.querySelector('#reviewSubtitle').textContent = '★ ' + Number(activeReviewProvider.rating || 0).toFixed(1) + ' average · ' + Number(activeReviewProvider.reviews || 0) + ' ratings'; draw() } } renderReviews(items) } catch (error) { renderReviews([]); toast(databaseReady ? 'Could not load reviews. Check that the Supabase review table is set up.' : 'Could not read the local review database.') } }
+        async function openReviews(key) { const decoded = decodeURIComponent(key); activeReviewProvider = pros.find(item => String(item.id || item.name) === decoded); if (!activeReviewProvider) return; document.querySelector('#reviewTitle').textContent = 'Reviews · ' + activeReviewProvider.name; document.querySelector('#reviewSubtitle').textContent = '★ ' + Number(activeReviewProvider.rating || 0).toFixed(1) + ' average · ' + Number(activeReviewProvider.reviews || 0) + ' ratings'; document.querySelector('#reviewModal').classList.add('open'); await refreshReviews() }
+        function closeReviews() { document.querySelector('#reviewModal').classList.remove('open'); activeReviewProvider = null }
+        function fromDatabase(row) { const cat = row.category; return { id: row.id, name: row.name, job: row.service, cat: cat, emoji: cat === 'Healthcare' ? '🩺' : cat === 'Home repair' ? '🛠️' : cat === 'Education' ? '📚' : '✂️', tone: '', rating: Number(row.rating), reviews: Number(row.reviews), distance: null, area: row.area, availability: row.availability, contactPhone: row.contact_phone || '', contactEmail: row.contact_email || '', price: 'From ' + row.price, mapX: Number(row.map_x), mapY: Number(row.map_y), latitude: row.latitude == null ? null : Number(row.latitude), longitude: row.longitude == null ? null : Number(row.longitude) } } async function loadDatabaseListings() { if (!databaseReady) return; try { const rows = await databaseFetch('providers?select=*&order=created_at.desc'); const remote = rows.map(fromDatabase), remoteIds = new Set(remote.map(p => p.id)); pros = [...demoPros, ...remote, ...savedPros.filter(p => !p.id || !remoteIds.has(p.id))]; draw(); drawMap(); document.querySelector('#datasetNote').textContent = 'Connected: provider listings are shared through Supabase.' } catch (error) { toast('Could not connect to the database. Check config.js and Supabase setup.') } }
+        let userCoordinates = null, serviceMap = null, currentLocationMarker = null, providerMarkers = [];
+        function contactLinks(provider) { const displayPhone = String(provider.contactPhone || '').trim(), digits = displayPhone.replace(/\D/g, ''), email = String(provider.contactEmail || '').trim(), links = []; if (digits.length >= 7 && digits.length <= 15) { links.push('<a href="tel:' + digits + '">Call ' + escapeHTML(displayPhone) + '</a>'); links.push('<a href="https://wa.me/' + digits + '" target="_blank" rel="noopener noreferrer">WhatsApp</a>') } if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) links.push('<a href="mailto:' + encodeURIComponent(email) + '">Email</a>'); return links.length ? '<div class="contact-links">' + links.join(' · ') + '</div>' : '' }
+        function distanceKm(a, b) { const r = Math.PI / 180, dLat = (b.lat - a.lat) * r, dLng = (b.lng - a.lng) * r, x = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLng / 2) ** 2; return 6371 * 2 * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x)) }
+        function draw() { let list = pros.filter(p => (category === 'All' || p.cat === category) && (`${p.name} ${p.job} ${p.cat}`.toLowerCase().includes(query.toLowerCase()))); if (userCoordinates) { const mapped = list.filter(p => Number.isFinite(p.latitude) && Number.isFinite(p.longitude)).map(p => ({ ...p, distance: distanceKm(userCoordinates, { lat: p.latitude, lng: p.longitude }) })).filter(p => p.distance <= 50); const unpinned = list.filter(p => !Number.isFinite(p.latitude) || !Number.isFinite(p.longitude)).map(p => ({ ...p, distance: null })); list = [...mapped, ...unpinned] } if (sortBy === 'rating') list.sort((a, b) => b.rating - a.rating); if (sortBy === 'distance') list.sort((a, b) => (a.distance ?? Infinity) - (b.distance ?? Infinity)); document.querySelector('#resultTitle').textContent = query ? `Results for “${query}”` : category === 'All' ? 'Popular professionals' : `${category} professionals`; document.querySelector('#providers').innerHTML = list.length ? list.map(p => `<article class="provider"><div class="provider-top"><div class="avatar ${p.tone || ''}">${p.emoji}</div><div><h3>${p.name}</h3><div class="profession">${p.job}</div></div><span class="verified" title="Profile details checked">✓</span></div><div class="meta"><span>★ ${Number(p.rating || 0).toFixed(1)} <span style="color:#87938c;font-weight:400">(${Number(p.reviews || 0)})</span></span><span>${p.distance == null ? '⌖ Distance unavailable' : '⌖ ' + p.distance.toFixed(1) + ' km'}</span><span>${p.area}</span></div><button class="review-link" type="button" data-review-key="${encodeURIComponent(p.id || p.name)}">Read / write reviews</button><div class="line"></div>${contactLinks(p)}<div class="cardbottom"><div><div class="availability">● ${p.availability}</div><div class="profession" style="margin-top:5px">${p.price}</div></div><button class="profilebtn" onclick="toast('Demo profile: ${String(p.name).replace(/'/g, '')}')">View profile →</button></div></article>`).join('') : '<div class="empty">' + (userCoordinates ? 'No mapped services found within 50 km.' : 'No exact matches yet. Try another service or category.') + '</div>'; drawMap(list); document.querySelectorAll('.review-link').forEach(button => button.addEventListener('click', () => openReviews(button.dataset.reviewKey))) }
+        document.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => { document.querySelector('.chip.active').classList.remove('active'); b.classList.add('active'); category = b.dataset.cat; draw() })); document.querySelector('#sort').addEventListener('change', e => { sortBy = e.target.value; draw() }); document.querySelector('#searchBtn').addEventListener('click', () => { query = document.querySelector('#search').value.trim(); draw(); document.querySelector('#browse').scrollIntoView({ behavior: 'smooth' }) }); document.querySelector('#search').addEventListener('keydown', e => { if (e.key === 'Enter') document.querySelector('#searchBtn').click() }); document.querySelector('#location').addEventListener('keydown', e => { if (e.key === 'Enter') document.querySelector('#searchBtn').click() }); document.querySelector('#locateBtn').addEventListener('click', () => { const status = document.querySelector('#locationStatus'); if (!navigator.geolocation) { toast('Location is not supported. Enter your area instead.'); return } status.textContent = 'Requesting your location…'; navigator.geolocation.getCurrentPosition(position => { userCoordinates = { lat: position.coords.latitude, lng: position.coords.longitude }; document.querySelector('#location').value = 'Near me'; status.textContent = '📍 Your position is on this device only. Showing mapped services within 50 km.'; if (currentLocationMarker) currentLocationMarker.setLatLng([userCoordinates.lat, userCoordinates.lng]); else currentLocationMarker = L.circleMarker([userCoordinates.lat, userCoordinates.lng], { radius: 9, color: '#176b50', fillColor: '#55b887', fillOpacity: .9 }).addTo(serviceMap).bindPopup('Your current location'); serviceMap.setView([userCoordinates.lat, userCoordinates.lng], 13); draw(); toast('Nearby mapped services are ready.') }, error => { status.textContent = 'Location not available · enter your area manually'; toast(error.code === 1 ? 'Location permission was not granted.' : 'Could not find your location.') }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 }) });
+        function openListing() { document.querySelector('#listingModal').classList.add('open') } function closeListing() { document.querySelector('#listingModal').classList.remove('open') } function drawMap(list = pros) { if (!serviceMap) return; providerMarkers.forEach(marker => serviceMap.removeLayer(marker)); providerMarkers = []; const mapped = list.filter(p => Number.isFinite(p.latitude) && Number.isFinite(p.longitude)); mapped.forEach(p => { const marker = L.marker([p.latitude, p.longitude]).addTo(serviceMap).bindPopup(`<strong>${String(p.name).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))}</strong><br>${String(p.job).replace(/[&<>"']/g, '')}<br>${String(p.area).replace(/[&<>"']/g, '')} · ★ ${Number(p.rating || 0).toFixed(1)}`); providerMarkers.push(marker) }); document.querySelector('#mapCount').textContent = mapped.length + ' mapped service' + (mapped.length === 1 ? '' : 's') + (pros.length > mapped.length ? ' · ' + (pros.length - mapped.length) + ' need a confirmed map pin' : ''); if (userCoordinates) { const points = [[userCoordinates.lat, userCoordinates.lng], ...mapped.map(p => [p.latitude, p.longitude])]; if (points.length > 1) serviceMap.fitBounds(points, { padding: [25, 25], maxZoom: 13 }) } else if (mapped.length === 1) serviceMap.setView([mapped[0].latitude, mapped[0].longitude], 13); else if (mapped.length > 1) serviceMap.fitBounds(mapped.map(p => [p.latitude, p.longitude]), { padding: [25, 25], maxZoom: 13 }) }
+        document.querySelector('#reviewForm').addEventListener('submit', async event => { event.preventDefault(); if (!activeReviewProvider) return; const rating = Number(document.querySelector('#reviewRating').value), comment = document.querySelector('#reviewComment').value.trim(), reviewer_name = document.querySelector('#reviewName').value.trim() || 'Customer'; if (rating < 1 || rating > 5 || comment.length < 3) { toast('Choose a rating and write a short comment.'); return } const target = activeReviewProvider; try { if (databaseReady && target.id) { await databaseFetch('provider_reviews', { method: 'POST', body: JSON.stringify({ provider_id: target.id, reviewer_name, rating, comment }) }); const rows = await databaseFetch('providers?select=rating,reviews&id=eq.' + encodeURIComponent(target.id)); if (rows[0]) { target.rating = Number(rows[0].rating); target.reviews = Number(rows[0].reviews) } } else if (location.protocol === 'file:') { const store = readDemoReviews(), key = String(target.id || target.name); store[key] = store[key] || []; store[key].unshift({ reviewer_name, rating, comment, created_at: new Date().toISOString() }); localStorage.setItem(reviewStorageKey, JSON.stringify(store)); updateLocalReviewAverage(target, store[key]) } else { const response = await fetch('/api/reviews', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ providerKey: String(target.id || target.name), reviewerName: reviewer_name, rating, comment }) }); const data = await response.json().catch(() => ({})); if (!response.ok) throw new Error(data.error || 'Could not save the review.'); const rows = await fetch('/api/reviews?providerKey=' + encodeURIComponent(String(target.id || target.name))); if (!rows.ok) throw new Error('Review saved, but the list could not be refreshed.'); const saved = (await rows.json()).reviews; updateLocalReviewAverage(target, saved) } document.querySelector('#reviewForm').reset(); document.querySelector('#reviewSubtitle').textContent = '★ ' + Number(target.rating || 0).toFixed(1) + ' average · ' + Number(target.reviews || 0) + ' ratings'; draw(); await refreshReviews(); toast('Thanks! Your review has been added.') } catch (error) { toast(databaseReady && target.id ? 'Could not post review. Check the provider_reviews table setup.' : error.message) } });
+        document.querySelector('#listingForm').addEventListener('submit', async e => { e.preventDefault(); const name = document.querySelector('#workerName').value.trim(), cat = document.querySelector('#workerCategory').value, service = document.querySelector('#workerService').value.trim(), area = document.querySelector('#workerArea').value.trim(), price = document.querySelector('#workerPrice').value.trim(), listing = { name: name, job: service, cat: cat, emoji: cat === 'Healthcare' ? '🩺' : cat === 'Home repair' ? '🛠️' : cat === 'Education' ? '📚' : '✂️', tone: '', rating: 0, reviews: 0, distance: null, area: area, availability: 'New listing', price: 'From ' + price, contactPhone: document.querySelector('#workerPhone').value.trim(), contactEmail: document.querySelector('#workerEmail').value.trim(), mapX: 24 + Math.random() * 58, mapY: 30 + Math.random() * 45, isNew: true }; if (databaseReady) { try { const saved = await databaseFetch('providers?select=*', { method: 'POST', body: JSON.stringify({ name: name, service: service, category: cat, area: area, price: price, contact_phone: listing.contactPhone, contact_email: listing.contactEmail, map_x: listing.mapX, map_y: listing.mapY }) }); listing = fromDatabase(saved[0]) } catch (error) { toast('The listing could not be saved. Check your Supabase setup.'); return } } pros.push(listing); if (!databaseReady) { localStorage.setItem('servicenear-demo-listings', JSON.stringify(pros.filter(p => p.isNew))) } category = 'All'; query = ''; document.querySelector('#search').value = ''; document.querySelectorAll('.chip').forEach(b => b.classList.toggle('active', b.dataset.cat === 'All')); draw(); drawMap(); closeListing(); e.target.reset(); toast(name + ' is now listed on the map!'); document.querySelector('#browse').scrollIntoView({ behavior: 'smooth' }) }); function toast(t) { let el = document.querySelector('#toast'); el.textContent = t; el.classList.add('show'); setTimeout(() => el.classList.remove('show'), 2600) } window.toast = toast;
+        const panel = document.querySelector('#chatpanel'), msgs = document.querySelector('#messages');
+        const chatInput = document.querySelector('#chatText'), sendButton = document.querySelector('#sendChat');
+        const chatHistory = [];
+        let chatBusy = false;
+        document.querySelector('#chatLaunch').onclick = () => panel.classList.toggle('open');
+        document.querySelector('#closeChat').onclick = () => panel.classList.remove('open');
+        function addMsg(t, who) { let el = document.createElement('div'); el.className = 'msg ' + who; el.textContent = t; msgs.append(el); msgs.scrollTop = msgs.scrollHeight }
+        async function answer(t) {
+            if (chatBusy) return;
+            chatBusy = true;
+            addMsg(t, 'user');
+            const s = t.toLowerCase();
+            const cat = s.match(/doctor|dentist|health|clinic/) ? 'Healthcare' : s.match(/plumb|electric|repair|leak|home/) ? 'Home repair' : s.match(/tutor|teacher|math|lesson/) ? 'Education' : s.match(/hair|beauty|salon/) ? 'Beauty' : 'All';
+            const term = cat === 'Healthcare' ? (s.includes('dent') ? 'dentist' : 'doctor') : cat === 'Home repair' ? (s.includes('electric') ? 'electric' : 'plumb') : cat === 'Education' ? 'tutor' : cat === 'Beauty' ? 'salon' : '';
+            category = cat;
+            document.querySelectorAll('.chip').forEach(b => b.classList.toggle('active', b.dataset.cat === category));
+            query = term;
+            document.querySelector('#search').value = term;
+            draw();
+            const waiting = document.createElement('div');
+            waiting.className = 'msg bot';
+            waiting.textContent = 'Thinking…';
+            waiting.setAttribute('aria-live', 'polite');
+            msgs.append(waiting);
+            msgs.scrollTop = msgs.scrollHeight;
+            sendButton.disabled = true;
+            chatInput.disabled = true;
+            chatHistory.push({ role: 'user', content: t });
+            try {
+                const response = await fetch('/api/support-chat', {
+                    method: 'POST',
+                    headers: { 'content-type': 'application/json' },
+                    body: JSON.stringify({ messages: chatHistory.slice(-12) })
+                });
+                const data = await response.json().catch(() => ({}));
+                if (!response.ok) throw new Error(data.error || 'The assistant could not reply.');
+                const reply = String(data.reply || '').trim();
+                if (!reply) throw new Error('The assistant returned an empty reply. Please try again.');
+                chatHistory.push({ role: 'assistant', content: reply });
+                waiting.textContent = reply;
+            } catch (error) {
+                chatHistory.pop();
+                waiting.textContent = error.message || 'Could not reach the ServiceNear assistant. Make sure Ollama is running.';
+            } finally {
+                chatBusy = false;
+                sendButton.disabled = false;
+                chatInput.disabled = false;
+                chatInput.focus();
+                msgs.scrollTop = msgs.scrollHeight;
+            }
+            if (cat !== 'All') document.querySelector('#browse').scrollIntoView({ behavior: 'smooth' });
+        }
+        document.querySelector('#sendChat').onclick = () => { let i = document.querySelector('#chatText'), t = i.value.trim(); if (t) { i.value = ''; answer(t) } }; document.querySelector('#chatText').addEventListener('keydown', e => { if (e.key === 'Enter') document.querySelector('#sendChat').click() }); document.querySelectorAll('.quick button').forEach(b => b.onclick = () => answer(b.dataset.prompt)); serviceMap = L.map('serviceMap').setView([20, 0], 2); L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap contributors' }).addTo(serviceMap); setTimeout(() => serviceMap.invalidateSize(), 100); draw(); if (databaseReady) loadDatabaseListings(); else loadLocalReviewData().then(draw);</script>
+</body>
+
+</html>
